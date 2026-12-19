@@ -1,130 +1,87 @@
-# 🦠 COVID Risk Analizi (Hybrid AI)
+<div align="center">
 
-Bu proje, kullanıcıların belirttiği semptomlara göre COVID-19 riskini tahmin eden bir **Hybrid Yapay Zeka sistemi**dir.
+# 🦠 COVID-19 Hybrid AI — Klinik Risk Analiz Sistemi
+### Makine Öğrenmesi Topluluk Modelleri ve Kural Tabanlı Tıbbi Semptom Skorlamasını Birleştiren Karar Destek Uygulaması
 
-Sistem, **Makine Öğrenmesi (ML)** ve **Kural Tabanlı (Rule-Based)** yaklaşımı birleştirerek daha gerçekçi ve güvenilir sonuçlar üretir.
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![XGBoost & Sklearn](https://img.shields.io/badge/ML-XGBoost_%7C_Scikit--Learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)](#-kullan%C4%B1lan-modeller-ve-de%C4%9Ferlendirme)
+[![Streamlit](https://img.shields.io/badge/UI-Streamlit_App-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](#%EF%B8%8F-h%C4%B1zl%C4%B1-kurulum-ve-%C3%A7al%C4%B1%C5%9Ft%C4%B1rma)
+[![Architecture](https://img.shields.io/badge/Engine-Hybrid_AI_(ML_%2B_Rule)-8B5CF6?style=for-the-badge)](#-hybrid-karar-mimarisi-nas%C4%B1l-%C3%A7al%C4%B1%C5%9F%C4%B1r)
+[![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=for-the-badge)](LICENSE)
 
----
-
-## 🚀 Özellikler
-
-* 🧠 **Hybrid AI (ML + Rule-Based)**
-* 📊 Gerçek zamanlı risk skoru (%)
-* ⚠️ Kritik durum analizi (nefes darlığı vb.)
-* 📈 ML model karşılaştırması (Logistic Regression, Random Forest, XGBoost)
-* 🔍 Confusion Matrix ve model performans analizi
-* 🧑‍⚕️ AI destekli yorum sistemi
-* 🌙 STREAMLİT ARAYÜZÜ
+</div>
 
 ---
 
-## 🧠 Nasıl Çalışır?
+## 📌 Proje Özeti
 
-Sistem 3 aşamada çalışır:
+Bu proje, kullanıcıların demografik bilgilerine (**yaş grubu, cinsiyet**) ve **9 klinik belirtiye** (*ateş, yorgunluk, kuru öksürük, nefes darlığı, boğaz ağrısı, vücut ağrıları, burun tıkanıklığı, burun akıntısı, ishal*) dayanarak COVID-19 olasılığını hesaplayan bir **Hybrid Yapay Zekâ** karar destek sistemidir.
 
-### 1. Makine Öğrenmesi (ML)
-
-Model, geçmiş verilerden öğrenerek kullanıcı girdisine göre bir olasılık tahmini yapar.
-
-### 2. Kural Tabanlı Sistem
-
-Semptom sayısı ve kritik belirtiler (örneğin nefes darlığı) değerlendirilir.
-
-### 3. Hybrid Karar Mekanizması
-
-ML sonucu ve kural tabanlı skor birleştirilerek final risk hesaplanır:
-
-```
-Final Risk = 0.6 * ML + 0.4 * Rule-Based
-```
-
-Ek olarak:
-
-* Çok sayıda semptom → risk artırılır
-* Kritik durum → direkt yüksek risk
+Salt istatistiksel modellerin kritik semptomları (ör. *nefes darlığı + yüksek ateş*) düşük ağırlıklandırma riskini önlemek amacıyla **Makine Öğrenmesi (ML)** olasılık çıktısı ile **Kural Tabanlı (Rule-Based)** klinik ağırlık motoru tek bir hibrit skorda birleştirilmiştir.
 
 ---
 
-## 📊 Kullanılan Modeller
+## 🧠 Hybrid Karar Mimarisi Nasıl Çalışır?
 
-* Logistic Regression
-* Random Forest
-* XGBoost
+```mermaid
+flowchart LR
+    A["Kullanıcı Girdisi\n9 Klinik Semptom +\nYaş & Cinsiyet (One-Hot)"] --> B["Ön İşleme\nStandardScaler &\nÖzellik Hizalama"]
+    B --> C["1. ML Modeli (%60)\nEğitilmiş Sınıflandırıcı\nOlasılık Tahmini"]
+    A --> D["2. Kural Motoru (%40)\nKritik Belirti & Çoklu\nSemptom Ağırlıklandırma"]
+    C --> E["Hybrid Karar Katmanı\n0.60 × ML + 0.40 × Rule"]
+    D --> E
+    E --> F["Streamlit Arayüzü\nRisk Yüzdesi, Görsel Grafik\n& Klinik Uyarı Yorumu"]
+```
 
-En iyi performans veren model otomatik seçilmiştir.
+1. **Makine Öğrenmesi Katmanı (`model.pkl` & `scaler.pkl`):** Veri sızıntısı (*data leakage*) temizlenmiş veri seti üzerinde eğitilen modeller (`Logistic Regression`, `Random Forest`, `XGBoost`) arasından en yüksek doğruluk veren model seçilerek olasılık skoru üretilir.
+2. **Kural Tabanlı Klinik Katman:** Semptom yoğunluğu ve hayati risk taşıyan belirtiler (*nefes darlığı vb.*) kural tabanlı olarak değerlendirilir.
+3. **Hibrit Füzyon Denklemi:**
+   ```text
+   Final Risk Skoru = (0.60 × ML Olasılığı) + (0.40 × Kural Tabanlı Skor)
+   ```
+   *Kritik semptom kombinasyonlarında güvenlik eşiği devreye girerek doğrudan yüksek risk uyarısı üretir.*
 
 ---
 
-## 📈 Model Performansı
+## 📊 Kullanılan Modeller ve Değerlendirme
 
-Projede model değerlendirmesi için:
+`notebook.ipynb` eğitim sürecinde aşağıdaki sınıflandırma algoritmaları **Accuracy Score**, **Confusion Matrix** ve **Classification Report (Precision, Recall, F1-Score)** metrikleriyle karşılaştırılmıştır:
 
-* Accuracy Score
-* Confusion Matrix
-* Classification Report
-
-kullanılmıştır.
-
----
-
-## ⚙️ Kurulum
-
-### 1. Gereksinimleri yükle
-
-```
-pip install -r requirements.txt
-```
-
-### 2. Uygulamayı çalıştır
-
-```
-terminale dosya yoluyla girip şunu yazmak
-streamlit run app.py
-```
-
----
-
-## 🧪 Kullanım
-
-1. Semptomları seç
-2. "Tahmin Et" butonuna bas
-3. Risk skorunu ve analiz sonuçlarını incele
+- **Logistic Regression** *(Temel doğrusal referans modeli)*
+- **Random Forest Classifier** *(Torbalama / Bagging tabanlı ağaç topluluğu)*
+- **XGBoost Classifier** *(Gradient Boosting tabanlı yüksek performanslı model)*
 
 ---
 
 ## 📁 Proje Yapısı
 
+```text
+ML-covid19-hasta-tahmini/
+├── app.py               # İnteraktif Streamlit web uygulaması ve Hybrid karar motoru
+├── notebook.ipynb       # Veri temizleme, EDA, model eğitimi ve karşılaştırma defteri
+├── model.pkl            # Serileştirilmiş en iyi makine öğrenmesi modeli
+├── scaler.pkl           # Özellik ölçekleyici (StandardScaler)
+├── features.pkl         # Model girdi öznitelik şeması
+├── Cleaned-Data.csv     # Ön işlenmiş eğitim ve test veri seti
+├── requirements.txt     # Python kütüphane bağımlılıkları
+├── LICENSE              # MIT Lisansı
+└── README.md            # Proje dokümantasyonu
 ```
-ml-covid19-hasta-tahmini/
-│
-├── app.py              # Streamlit uygulaması
-├── model.pkl          # Eğitilmiş model
-├── scaler.pkl         # Veri ölçekleyici
-├── features.pkl       # Feature listesi
-├── Cleaned-Data.csv   # Veri seti
-├── requirements.txt   # Gerekli kütüphaneler
-└── README.md          # Proje açıklaması
+
+---
+
+## ⚙️ Hızlı Kurulum ve Çalıştırma
+
+```bash
+git clone https://github.com/mugoexe/ML-covid19-hasta-tahmini.git
+cd ML-covid19-hasta-tahmini
+
+pip install -r requirements.txt
+streamlit run app.py
 ```
 
----
-
-## ⚠️ Önemli Not
-
-Bu sistem sadece **tahmin amaçlıdır**.
-Kesin tanı için bir sağlık kuruluşuna başvurulmalıdır.
+Komut çalıştırıldığında uygulama tarayıcınızda otomatik olarak (`http://localhost:8501`) açılır.
 
 ---
 
-## 👨‍💻 Geliştirici
-
-Bu proje, makine öğrenmesi ve veri analizi becerilerini geliştirmek amacıyla hazırlanmıştır.
-
----
-
-## 💡 Not
-
-Projede veri sızıntısı (data leakage) önlenmiş ve model gerçekçi sonuçlar verecek şekilde optimize edilmiştir.
-
----
-
-🔥 Bu proje, basit bir tahmin sisteminden öte, **gerçek dünya problemlerine yönelik bir AI çözümü** olarak geliştirilmiştir.
+> **⚠️ Tıbbi Yasal Uyarı:** Bu yazılım yalnızca **yapay zekâ ve veri bilimi mühendisliği** kapsamında karar destek/tahmin simülasyonu amacıyla geliştirilmiştir; tıbbi teşhis yerine geçmez. Sağlık sorunlarınız için mutlaka uzman bir sağlık kuruluşuna başvurunuz.
